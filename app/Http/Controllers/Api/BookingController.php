@@ -11,15 +11,30 @@ class BookingController extends Controller
     public function index(Request $request)
     {
         $year = $request->query('year', date('Y'));
+        $startDate = $request->query('start_date');
+        $endDate = $request->query('end_date');
 
-        $bookings = Booking::with(['item', 'client'])
-            ->where(function ($query) use ($year) {
-                $query->whereYear('start_date', $year)
+        $query = Booking::with(['item', 'client'])
+            ->where('booking_status', '!=', 'cancelled');
+
+        if ($startDate && $endDate) {
+            $query->where(function ($bookingQuery) use ($startDate, $endDate) {
+                $bookingQuery
+                    ->whereDate('start_date', '<=', $endDate)
+                    ->whereDate('end_date', '>=', $startDate);
+            });
+        } elseif ($year) {
+            $query->where(function ($bookingQuery) use ($year) {
+                $bookingQuery
+                    ->whereYear('start_date', $year)
                     ->orWhereYear('end_date', $year);
-            })
-            // Exclude cancelled bookings if applicable
-            ->where('booking_status', '!=', 'cancelled')
-            ->get();
+            });
+        }
+
+        $bookings = $query->get()->map(function (Booking $booking) {
+            $booking->status = $booking->booking_status;
+            return $booking;
+        });
 
         return response()->json($bookings);
     }
