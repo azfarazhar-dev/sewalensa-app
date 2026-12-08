@@ -81,7 +81,7 @@ export default function YearlyAvailabilityCalendar() {
     window.open(`https://wa.me/60195371747?text=${text}`, "_blank");
   };
 
-  // Fetch ALL bookings for the current year
+  // Fetch bookings for the current and next year
   const fetchAllBookings = async () => {
     setLoading(true);
     setError(null);
@@ -89,7 +89,7 @@ export default function YearlyAvailabilityCalendar() {
       const response = await axios.get("/api/bookings", {
         params: {
           start_date: `${year}-01-01`,
-          end_date: `${year}-12-31`,
+          end_date: `${year + 1}-12-31`,
           all: true,
         },
       });
@@ -154,13 +154,25 @@ export default function YearlyAvailabilityCalendar() {
     return map;
   }, [bookings]);
 
-  const monthsData = useMemo(() => {
-    return MONTH_NAMES.map((name, monthIndex) => {
-      const firstDayOfWeek = new Date(year, monthIndex, 1).getDay();
-      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-      return { name, monthIndex, firstDayOfWeek, daysInMonth };
-    }).filter(({ monthIndex }) => monthIndex >= currentMonthIndex);
-  }, [year, currentMonthIndex]);
+  const calendarYears = useMemo(
+    () =>
+      [year, year + 1].map((calendarYear) => ({
+        year: calendarYear,
+        months: MONTH_NAMES.map((name, monthIndex) => {
+          const firstDayOfWeek = new Date(calendarYear, monthIndex, 1).getDay();
+          const daysInMonth = new Date(
+            calendarYear,
+            monthIndex + 1,
+            0
+          ).getDate();
+          return { name, monthIndex, firstDayOfWeek, daysInMonth };
+        }).filter(
+          ({ monthIndex }) =>
+            calendarYear !== year || monthIndex >= currentMonthIndex
+        ),
+      })),
+    [year, currentMonthIndex]
+  );
 
   const getDayStyle = (booking?: ProcessedBooking) => {
     if (!booking) {
@@ -196,7 +208,7 @@ export default function YearlyAvailabilityCalendar() {
             </h1>
 
             <p className="mt-3 max-w-md mx-auto text-xs sm:text-sm leading-relaxed text-neutral-500 font-normal">
-              Check real-time camera availability from {MONTH_NAMES[currentMonthIndex]} to December {year}.
+              Check real-time camera availability from {MONTH_NAMES[currentMonthIndex]} {year} through {year + 1}.
             </p>
 
             {/* Legend & Refresh Bar */}
@@ -250,85 +262,99 @@ export default function YearlyAvailabilityCalendar() {
             )}
 
             {/* Main Months Grid */}
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200/80 shadow-2xs">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-10">
-                {monthsData.map(
-                  ({ name, monthIndex, firstDayOfWeek, daysInMonth }) => (
-                    <div key={name} className="flex flex-col">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-3 border-b border-neutral-100 pb-1.5">
-                        {name}
-                      </h2>
+            <div className="space-y-8">
+              {calendarYears.map(({ year: calendarYear, months }) => (
+                <div
+                  key={calendarYear}
+                  className="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200/80 shadow-2xs"
+                >
+                  <div className="mb-6 flex items-center gap-3">
+                    <h2 className="text-lg font-bold tracking-tight text-[#141414]">
+                      {calendarYear}
+                    </h2>
+                    <div className="h-px flex-1 bg-neutral-100" />
+                  </div>
 
-                      {/* Weekday Labels */}
-                      <div className="grid grid-cols-7 mb-1.5 text-center">
-                        {WEEKDAYS.map((day, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[10px] font-semibold text-neutral-400"
-                          >
-                            {day}
-                          </span>
-                        ))}
-                      </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-10">
+                    {months.map(
+                      ({ name, monthIndex, firstDayOfWeek, daysInMonth }) => (
+                        <div key={`${calendarYear}-${name}`} className="flex flex-col">
+                          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-3 border-b border-neutral-100 pb-1.5">
+                            {name}
+                          </h3>
 
-                      {/* Days Grid */}
-                      <div className="grid grid-cols-7 text-center gap-1">
-                        {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-                          <div key={`empty-${i}`} className="h-7" />
-                        ))}
+                          {/* Weekday Labels */}
+                          <div className="grid grid-cols-7 mb-1.5 text-center">
+                            {WEEKDAYS.map((day, idx) => (
+                              <span
+                                key={idx}
+                                className="text-[10px] font-semibold text-neutral-400"
+                              >
+                                {day}
+                              </span>
+                            ))}
+                          </div>
 
-                        {Array.from({ length: daysInMonth }).map((_, i) => {
-                          const dayNumber = i + 1;
-                          const dateKey = formatDateKey(
-                            year,
-                            monthIndex,
-                            dayNumber
-                          );
-                          const booking = bookingMap.get(dateKey);
-                          const styleClass = getDayStyle(booking);
+                          {/* Days Grid */}
+                          <div className="grid grid-cols-7 text-center gap-1">
+                            {Array.from({ length: firstDayOfWeek }).map((_, i) => (
+                              <div key={`empty-${calendarYear}-${name}-${i}`} className="h-7" />
+                            ))}
 
-                          return (
-                            <div
-                              key={dateKey}
-                              className={`group relative h-7 flex items-center justify-center text-[10px] rounded-md transition-colors cursor-pointer shadow-2xs ${styleClass}`}
-                            >
-                              {dayNumber}
+                            {Array.from({ length: daysInMonth }).map((_, i) => {
+                              const dayNumber = i + 1;
+                              const dateKey = formatDateKey(
+                                calendarYear,
+                                monthIndex,
+                                dayNumber
+                              );
+                              const booking = bookingMap.get(dateKey);
+                              const styleClass = getDayStyle(booking);
 
-                              {/* Hover Details Card */}
-                              {booking && (
-                                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col w-48 p-2.5 bg-neutral-900 text-white rounded-xl text-xs shadow-xl z-50 pointer-events-none text-left">
-                                  <div className="flex items-center gap-1.5 font-medium text-neutral-300 border-b border-neutral-800 pb-1 mb-1">
-                                    <User className="w-3 h-3 shrink-0 text-neutral-400" />
-                                    <span className="truncate text-[11px]">
-                                      {booking.client?.name || "Reserved"}
-                                    </span>
-                                  </div>
+                              return (
+                                <div
+                                  key={dateKey}
+                                  className={`group relative h-7 flex items-center justify-center text-[10px] rounded-md transition-colors cursor-pointer shadow-2xs ${styleClass}`}
+                                >
+                                  {dayNumber}
 
-                                  <div className="flex items-center gap-1.5 text-neutral-300 mb-0.5">
-                                    <Camera className="w-3 h-3 shrink-0 text-neutral-400" />
-                                    <span className="truncate text-[10px]">
-                                      {booking.item?.name || "Canon EOS R50"}
-                                    </span>
-                                  </div>
+                                  {/* Hover Details Card */}
+                                  {booking && (
+                                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col w-48 p-2.5 bg-neutral-900 text-white rounded-xl text-xs shadow-xl z-50 pointer-events-none text-left">
+                                      <div className="flex items-center gap-1.5 font-medium text-neutral-300 border-b border-neutral-800 pb-1 mb-1">
+                                        <User className="w-3 h-3 shrink-0 text-neutral-400" />
+                                        <span className="truncate text-[11px]">
+                                          {booking.client?.name || "Reserved"}
+                                        </span>
+                                      </div>
 
-                                  <div className="flex items-center gap-1.5 text-neutral-400">
-                                    <Calendar className="w-3 h-3 shrink-0" />
-                                    <span className="truncate text-[10px]">
-                                      {booking.start_date} → {booking.end_date}
-                                    </span>
-                                  </div>
+                                      <div className="flex items-center gap-1.5 text-neutral-300 mb-0.5">
+                                        <Camera className="w-3 h-3 shrink-0 text-neutral-400" />
+                                        <span className="truncate text-[10px]">
+                                          {booking.item?.name || "Canon EOS R50"}
+                                        </span>
+                                      </div>
 
-                                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-neutral-900" />
+                                      <div className="flex items-center gap-1.5 text-neutral-400">
+                                        <Calendar className="w-3 h-3 shrink-0" />
+                                        <span className="truncate text-[10px]">
+                                          {booking.start_date} → {booking.end_date}
+                                        </span>
+                                      </div>
+
+                                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-neutral-900" />
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>

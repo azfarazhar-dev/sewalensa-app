@@ -47,10 +47,12 @@ export default function Footer() {
             </section>
 
             <footer className="py-8 px-5 bg-white border-t border-neutral-200">
-                <div className="mx-auto max-w-5xl flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-neutral-500">
-                    <div className="flex items-center gap-2">
+                <div className="mx-auto max-w-5xl flex flex-col sm:flex-row justify-between items-center gap-2 text-xs font-medium text-neutral-500">
+                    <div className="flex items-center">
                         <span className="font-bold text-[#141414]">
                             SewaLensa<span style={{ color: BRAND }}>MY</span>
+                        </span>
+                        <span className="pl-1"> by Imagineer Studio (2026033144827)
                         </span>
                     </div>
 
