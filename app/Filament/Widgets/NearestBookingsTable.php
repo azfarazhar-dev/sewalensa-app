@@ -3,7 +3,9 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Booking;
-use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -13,7 +15,7 @@ class NearestBookingsTable extends BaseWidget
 {
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
@@ -39,9 +41,9 @@ class NearestBookingsTable extends BaseWidget
                     ->label('Client')
                     ->searchable(),
 
-                TextColumn::make('item.name')
-                    ->label('Equipment')
-                    ->searchable(),
+                // TextColumn::make('item.name')
+                //     ->label('Equipment')
+                //     ->searchable(),
 
                 TextColumn::make('total_days')
                     ->label('Days')
@@ -73,9 +75,55 @@ class NearestBookingsTable extends BaseWidget
                     }),
             ])
             ->actions([
-                Action::make('view')
-                    ->url(fn(Booking $record): string => route('filament.admin.resources.bookings.edit', $record))
-                    ->icon('heroicon-m-eye'),
+                ViewAction::make()
+                    ->mutateRecordDataUsing(fn(array $data, Booking $record): array => [
+                        ...$data,
+                        'client_name' => $record->client?->name,
+                        'item_name' => $record->item?->name,
+                    ])
+                    ->schema([
+                        Grid::make(3)
+                            ->schema([
+                                TextEntry::make('client.name')
+                                    ->label('Client'),
+
+                                TextEntry::make('item.name')
+                                    ->label('Equipment'),
+
+                                TextEntry::make('total_days')
+                                    ->label('Duration')
+                                    ->suffix(' days'),
+
+                                TextEntry::make('start_date')
+                                    ->label('Pickup Date')
+                                    ->date('d M Y'),
+
+                                TextEntry::make('end_date')
+                                    ->label('Return Date')
+                                    ->date('d M Y'),
+
+                                TextEntry::make('daily_rate')
+                                    ->label('Daily Rate')
+                                    ->money('MYR'),
+
+                                TextEntry::make('total_amount')
+                                    ->label('Total Amount')
+                                    ->money('MYR'),
+
+                                TextEntry::make('payment_status')
+                                    ->label('Payment Status')
+                                    ->badge(),
+
+                                TextEntry::make('booking_status')
+                                    ->label('Booking Status')
+                                    ->badge(),
+
+                                TextEntry::make('notes')
+                                    ->label('Notes')
+                                    ->placeholder('No notes')
+                                    ->columnSpanFull(),
+                            ]),
+                    ]),
             ]);
     }
 }
