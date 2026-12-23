@@ -1,346 +1,316 @@
+@php
+$ref = '#' . str_pad($booking->id, 6, '0', STR_PAD_LEFT);
+$date = fn ($d) => \Carbon\Carbon::parse($d)->format('d M Y');
+$num = fn ($v) => number_format((float) $v, 2);
+$itemName = $booking->item->name ?? 'Equipment rental';
+$clientName = $booking->client->name ?? 'N/A';
+$clientIc = $booking->client->ic_or_passport ?? 'N/A';
+$days = $booking->total_days . ' ' . \Illuminate\Support\Str::plural('day', $booking->total_days);
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Rental Agreement - Booking #{{ $booking->id }}</title>
+    <title>Rental Agreement {{ $ref }}</title>
     <style>
-        @page {
-            size: A4 portrait;
-            margin: 10mm 12mm;
+        @font-face {
+            font-family: 'Inter Tight';
+            font-weight: 400;
+            src: url('{{ public_path(' fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
         }
 
-        * {
-            box-sizing: border-box;
+        @font-face {
+            font-family: 'Inter Tight';
+            font-weight: 700;
+            src: url('{{ public_path(' fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 37mm 14mm 18mm;
         }
 
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            font-size: 10.5px;
-            color: #2d3748;
-            background-color: #ffffff;
-            line-height: 1.4;
             margin: 0;
-            padding: 0;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 12px;
-            border-bottom: 2px solid #c80000;
-            padding-bottom: 8px;
-        }
-
-        .header .owner-name {
-            font-size: 22px;
-            font-weight: bold;
-            color: #c80000;
-            margin: 0;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .header .doc-title {
-            margin-top: 4px;
-            font-size: 13px;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: #1a202c;
-        }
-
-        .header .doc-ref {
-            font-size: 9.5px;
-            color: #718096;
-            margin-top: 2px;
-        }
-
-        .section-title {
-            font-size: 10.5px;
-            font-weight: bold;
-            background-color: #f7fafc;
-            padding: 4px 8px;
-            border-left: 3.5px solid #c80000;
-            margin-top: 10px;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            color: #1a202c;
-        }
-
-        .two-column-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 4px;
-        }
-
-        .two-column-table>tbody>tr>td {
-            width: 50%;
-            vertical-align: top;
-            padding-right: 8px;
-        }
-
-        .two-column-table>tbody>tr>td:last-child {
-            padding-right: 0;
-            padding-left: 8px;
-        }
-
-        .table-info {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-info td {
-            padding: 2.5px 4px;
-            vertical-align: top;
-        }
-
-        .table-info td.label {
-            font-weight: bold;
-            width: 35%;
-            color: #4a5568;
-        }
-
-        .table-summary {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 4px;
-            margin-bottom: 8px;
-        }
-
-        .table-summary th,
-        .table-summary td {
-            border: 1px solid #e2e8f0;
-            padding: 5px 8px;
-            text-align: left;
-        }
-
-        .table-summary th {
-            background-color: #f7fafc;
-            font-weight: bold;
-            color: #1a202c;
-            font-size: 10px;
-        }
-
-        .text-accent {
-            color: #c80000;
-            font-weight: bold;
-        }
-
-        .notes-box {
-            background-color: #fffaf0;
-            border: 1px solid #feebc8;
-            padding: 6px 8px;
-            border-radius: 3px;
-            margin-bottom: 8px;
-            font-size: 10px;
-        }
-
-        .terms {
-            font-size: 9.5px;
-            color: #4a5568;
-            margin-top: 6px;
+            font-family: 'Inter Tight', sans-serif;
+            font-size: 10pt;
             line-height: 1.35;
+            color: #000;
         }
 
-        .terms h4 {
-            font-size: 10px;
-            margin: 6px 0 3px 0;
-            text-transform: uppercase;
-            color: #1a202c;
-        }
-
-        .terms ol,
-        .terms ul {
-            margin: 0;
-            padding-left: 16px;
-        }
-
-        .terms li {
-            margin-bottom: 2.5px;
-        }
-
-        .signatures {
-            margin-top: 24px;
+        table {
             width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
         }
 
-        .signatures td {
-            width: 50%;
-            vertical-align: bottom;
+        td,
+        th {
+            padding: 0;
+            text-align: left;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        p {
+            margin: 0 0 5pt;
+        }
+
+        ol {
+            margin: 0 0 4pt;
+            padding-left: 16pt;
+        }
+
+        .lh {
+            position: fixed;
+            top: -29mm;
+            left: 0;
+            right: 0;
+            padding: 8pt 0;
+            border-bottom: 1px solid #e9e8e6;
+        }
+
+        .lh td {
+            vertical-align: middle;
+        }
+
+        .wordmark {
+            font-size: 16pt;
+            font-weight: bold;
+            line-height: 1.2;
+        }
+
+        .wordmark span,
+        .hl {
+            color: #c90001;
+            font-weight: bold;
+        }
+
+        .ssm,
+        .ref {
+            font-size: 8pt;
+            color: #525252;
+        }
+
+        .ref {
+            text-align: right;
+        }
+
+        h1 {
             text-align: center;
+            font-size: 16pt;
+            line-height: 1.15;
+            margin: 0 0 8pt;
         }
 
-        .signature-box {
-            position: relative;
-            display: inline-block;
-            width: 100%;
+        h2 {
+            font-size: 10pt;
+            margin: 12pt 0 5pt;
+            page-break-after: avoid;
         }
 
-        .signature-img {
-            height: 90px;
-            width: auto;
-            display: block;
-            margin: 0 auto -12px auto;
-            position: relative;
-            z-index: 2;
+        .party {
+            min-height: 80pt;
         }
 
-        .signature-line {
-            width: 70%;
-            border-bottom: 1px solid #c80000;
-            margin: 0 auto 4px auto;
-            position: relative;
-            z-index: 1;
+        .party-label {
+            padding: 2pt 9pt;
+            border-radius: 10pt;
+            background: #c90001;
+            color: #fff;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+
+        .party-name {
+            font-size: 10pt;
+            font-weight: bold;
+            margin: 4pt 0 2pt;
+        }
+
+        .price {
+            page-break-inside: avoid;
+        }
+
+        .price th,
+        .price td {
+            padding: 5pt 4pt;
+        }
+
+        .price th {
+            border-bottom: 1px solid #e9e8e6;
+            font-weight: bold;
+        }
+
+        .price .right {
+            text-align: right;
+        }
+
+        .price .total td {
+            border-top: 1px solid #e9e8e6;
+            font-weight: bold;
+        }
+
+        .sign {
+            margin-top: 16pt;
+            page-break-inside: avoid;
+        }
+
+        .line {
+            height: 64pt;
+            border-bottom: 1px solid #a3a3a3;
+            margin-bottom: 5pt;
+        }
+
+        .line img {
+            max-height: 62pt;
+            max-width: 190pt;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: -10mm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8pt;
+        }
+
+        .footer span:after {
+            content: counter(page);
         }
     </style>
 </head>
 
 <body>
+    <div class="footer">{{ $ref }} &nbsp; Page <span></span></div>
 
-    <!-- Header -->
-    <div class="header">
-        <div class="owner-name">SEWALENSAMY</div>
-        <div class="doc-title">Equipment Rental Agreement</div>
-        <div class="doc-ref">
-            Agreement Ref: <span class="text-accent">#AGR-{{ str_pad($booking->id, 6, '0', STR_PAD_LEFT) }}</span> | Date: {{ \Carbon\Carbon::parse($booking->created_at)->format('d M Y') }}
-        </div>
+    <div class="lh">
+        <table>
+            <tr>
+                <td style="width:64%">
+                    <div class="wordmark">SewaLensa<span>MY</span></div>
+                    <div class="ssm">by Imagineer Studio 202603314827 (MA0355145-K)</div>
+                </td>
+                <td class="ref">Ref: {{ $ref }}<br>Bandar Serenia, Sepang, Selangor</td>
+            </tr>
+        </table>
     </div>
 
-    <!-- Parties Information -->
-    <table class="two-column-table">
-        <tbody>
-            <tr>
-                <!-- Section 1: Lessor (Owner) Column -->
-                <td>
-                    <div class="section-title">1. Owner (Lessor) Details</div>
-                    <table class="table-info">
-                        <tr>
-                            <td class="label">Owner Name:</td>
-                            <td><strong>Azfar bin Azhar</strong></td>
-                        </tr>
-                        <tr>
-                            <td class="label">Phone:</td>
-                            <td>014-6308200</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Address:</td>
-                            <td>Sepang, Selangor, Malaysia</td>
-                        </tr>
-                    </table>
-                </td>
+    <h1>EQUIPMENT RENTAL AGREEMENT</h1>
 
-                <!-- Section 2: Lessee (Client) Column -->
-                <td>
-                    <div class="section-title">2. Renter (Lessee) Details</div>
-                    <table class="table-info">
-                        <tr>
-                            <td class="label">Client Name:</td>
-                            <td><strong>{{ $booking->client->name ?? 'N/A' }}</strong></td>
-                        </tr>
-                        <tr>
-                            <td class="label">Phone:</td>
-                            <td>{{ $booking->client->phone ?? 'N/A' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">IC / Passport:</td>
-                            <td>{{ $booking->client->ic_or_passport ?? 'N/A' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Address:</td>
-                            <td>{{ $booking->client->address ?? 'N/A' }}</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <p>This Equipment Rental Agreement (the “Agreement”) is made on <strong>{{ $date($booking->created_at) }}</strong> by and between the following Parties:</p>
 
-    <!-- Section 2: Booking Details -->
-    <div class="section-title">3. Booking & Item Information</div>
-    <table class="table-info" style="margin-bottom: 6px;">
+    <table>
         <tr>
-            <td class="label" style="width: 15%;">Item Rented:</td>
-            <td style="width: 35%;"><strong class="text-accent">{{ $booking->item->name ?? 'N/A' }}</strong></td>
-            <td class="label" style="width: 15%;">Booking Status:</td>
-            <td style="width: 35%;"><strong>{{ $booking->booking_status }}</strong></td>
-        </tr>
-        <tr>
-            <td class="label" style="width: 15%;">Start Date:</td>
-            <td style="width: 35%;">{{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }}</td>
-            <td class="label" style="width: 15%;">Payment Status:</td>
-            <td style="width: 35%;"><strong class="text-accent">{{ $booking->payment_status }}</strong></td>
-        </tr>
-        <tr>
-            <td class="label" style="width: 15%;">End Date:</td>
-            <td style="width: 35%;">{{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}</td>
-            <td class="label" style="width: 15%;">Duration:</td>
-            <td style="width: 35%;">{{ $booking->total_days }} Days</td>
+            <td style="width:49%">
+                <div class="party">
+                    <span class="party-label">THE OWNER</span>
+                    <div class="party-name">Imagineer Studio</div>
+                    Reg No: <strong>202603314827 (MA0355145-K)</strong><br>
+                    Phone: 016-6212341<br>
+                    Address: Bandar Serenia, Sepang, Selangor
+                </div>
+            </td>
+            <td style="width:2%"></td>
+            <td style="width:49%">
+                <div class="party">
+                    <span class="party-label">THE RENTER</span>
+                    <div class="party-name">{{ $clientName }}</div>
+                    IC / Passport: <strong>{{ $clientIc }}</strong><br>
+                    Phone: {{ $booking->client->phone ?? 'N/A' }}<br>
+                    Address: {{ $booking->client->address ?? 'N/A' }}
+                </div>
+            </td>
         </tr>
     </table>
 
-    <!-- Section : Pricing Breakdown -->
-    <div class="section-title">4. Pricing Breakdown</div>
-    <table class="table-summary">
-        <thead>
-            <tr>
-                <th>Item Description</th>
-                <th>Duration</th>
-                <th>Daily Rate (RM)</th>
-                <th>Total Amount (RM)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{ $booking->item->name ?? 'Equipment Rental' }}</td>
-                <td>{{ $booking->total_days }} Days</td>
-                <td>RM {{ number_format((float)$booking->daily_rate, 2) }}</td>
-                <td><strong class="text-accent">RM {{ number_format((float)$booking->total_amount, 2) }}</strong></td>
-            </tr>
-        </tbody>
-    </table>
+    <h2>I. Recitals</h2>
+    <p>
+        The Owner rents out camera equipment. The Renter wishes to rent
+        the equipment listed in Clause II (the “Equipment”, including
+        all accessories supplied with it). Both parties agree as follows:
+    </p>
 
-    <!-- Section 5: Notes / Remarks -->
+    <h2>II. Rental Details &amp; Payment</h2>
+    <table class="price">
+        <tr>
+            <th style="width:40%">Description</th>
+            <th>Duration</th>
+            <th>Daily Rate</th>
+            <th class="right">Amount (RM)</th>
+        </tr>
+        <tr>
+            <td>Security Deposit (refundable)</td>
+            <td>-</td>
+            <td>-</td>
+            <td class="right">{{ $num(100) }}</td>
+        </tr>
+        <tr>
+            <td>{{ $itemName }} ({{ $date($booking->start_date) }} - {{ $date($booking->end_date) }})</td>
+            <td>{{ $days }}</td>
+            <td>{{ $num($booking->daily_rate) }}</td>
+            <td class="right">{{ $num($booking->total_amount) }}</td>
+        </tr>
+        <tr class="total">
+            <td colspan="3" class="right">Total payable</td>
+            <td class="right">{{ $num($booking->total_amount + 100) }}</td>
+        </tr>
+    </table>
+    <p>The total payable must be paid in full before the Equipment is handed over.</p>
     @if(!empty($booking->notes))
-    <div class="section-title">5. Additional Notes & Instructions</div>
-    <div class="notes-box">
-        {{ $booking->notes }}
-    </div>
+    <div><strong>Notes:</strong> {!! nl2br(e($booking->notes)) !!}</div>
     @endif
 
-    <!-- Section 5: Security Deposit & Terms -->
-    <div class="section-title">6. Terms & Conditions</div>
-    <div class="terms">
-        <p><strong class="text-accent">Security Deposit:</strong> Refunded upon equipment return and inspection. Deductions apply for damage, missing parts, or late fees.</p>
-        <ol>
-            <li>Renter confirms equipment was inspected and received in good condition.</li>
-            <li>Renter assumes full responsibility for equipment from pickup until returned to Owner.</li>
-            <li>Sub-renting, transferring, or illegal use of equipment is strictly prohibited.</li>
-            <li>Renter agrees to cover full repair or replacement costs for any loss, theft, or damage.</li>
-            <li>Late returns incur fees of <span class="text-accent">RM50/day</span> or <span class="text-accent">RM10 per 30 minutes</span> without prior written approval.</li>
-            <li>By signing below, Renter agrees to all responsibility and terms outlined above.</li>
-        </ol>
-    </div>
+    <h2>III. Security Deposit</h2>
+    <p>The deposit of RM 100.00 will be refunded within <span class="hl">3 working days</span> after the Equipment is returned and inspected. The Owner may deduct unpaid late fees and the cost of damage or missing parts, and will tell The Renter the reason and amount. <span class="hl">If these costs exceed the deposit, The Renter must pay the balance.</span></p>
 
-    <!-- Signatures -->
-    <table class="signatures">
+    <h2>IV. Condition and Use of Equipment</h2>
+    <ol>
+        <li>The Renter confirms the Equipment was inspected and received in good working condition.</li>
+        <li>The Renter is responsible for the Equipment from handover until The Owner receives it back.</li>
+        <li>The Renter must use it with reasonable care and must not open, repair or modify it.</li>
+        <li>Sub-renting, lending, transferring, pledging, selling or unlawful use of the Equipment is strictly prohibited.</li>
+    </ol>
+
+    <h2>V. Loss or Damage</h2>
+    <p>The Renter must notify The Owner immediately of any loss, theft or damage, and lodge a police report within 24 hours for loss or theft. The Renter must pay the <span class="hl">reasonable repair cost</span>, or, if the Equipment is lost or cannot be repaired, its <span class="hl">current market replacement value</span>. Normal wear and tear is excluded.</p>
+
+    <h2>VI. Late Return</h2>
+    <p>The Equipment must be returned on the end date at the time agreed in writing. Unless The Owner has approved an extension in writing, the late fee is <span class="hl">RM10 for every 30 minutes or part of it</span>, up to <span class="hl">RM50 for each 24 hours</span>.</p>
+
+    <h2>VII. Amendment</h2>
+    <p>Any amendment or extension must be agreed by both Parties in writing, which includes WhatsApp messages or email.</p>
+
+    <h2>VIII. Governing Law</h2>
+    <p>This Agreement is governed by the laws of Malaysia, and the Parties submit to the jurisdiction of the Malaysian courts.</p>
+
+    <h2>IX. Acceptance</h2>
+    <p>By signing below, the Parties confirm that they have read, understood and agreed to this Agreement.</p>
+
+    <table class="sign">
         <tr>
-            <td>
-                <div class="signature-box">
-                    <img src="{{ public_path('assets/signature.png') }}" alt="Owner Signature" class="signature-img">
-                    <div class="signature-line"></div>
-                </div>
-                <strong>Owner Signature</strong><br>
-                <span>Azfar bin Azhar</span>
+            <td style="width:45%">
+                <strong>Represented by<br><br>
+
+                    <div class="line">
+                        <img src="{{ public_path('assets/signature.png') }}" alt="Owner signature">
+                    </div>
+                    ( Azfar bin Azhar )
+                </strong><br>
+                <strong>( 010520-01-1467 )</strong><br>
+                Owner's Name and Signature
             </td>
-            <td>
-                <div class="signature-box" style="padding-top: 27px;">
-                    <div class="signature-line"></div>
-                </div>
-                <strong>Renter Signature</strong><br>
-                <span>{{ $booking->client->name ?? 'Client' }}</span>
+            <td style="width:10%"></td>
+            <td style="width:45%"><br><br>
+                <div class="line"></div>
+                <strong>( {{ $clientName }} )</strong><br>
+                <strong>( {{ $clientIc }} )</strong><br>
+                Renter's Name and Signature
             </td>
         </tr>
     </table>
-
 </body>
 
 </html>

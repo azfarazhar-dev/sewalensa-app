@@ -16,6 +16,6 @@ class ReceiptController extends Controller
             ->setPaper('a4', 'portrait');
 
         // Stream opens the PDF directly in the browser window
-        return $pdf->stream("Receipt_Booking_{$booking->id}.pdf");
+        return $pdf->stream("Receipt_Booking_{$booking->client->name}.pdf");
     }
 }

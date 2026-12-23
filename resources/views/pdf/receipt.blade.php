@@ -1,273 +1,207 @@
+@php
+$ref = $payment->receipt_number ?? 'REC-' . str_pad($payment->id ?? $booking->id, 6, '0', STR_PAD_LEFT);
+$date = fn ($d) => \Carbon\Carbon::parse($d)->format('d F Y');
+$num = fn ($v) => number_format((float) $v, 2);
+$deposit = (float) ($booking->security_deposit ?? 0);
+$logo = public_path('assets/logo.png');
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Payment Receipt - {{ $payment->receipt_number ?? 'REC-' . str_pad($booking->id, 6, '0', STR_PAD_LEFT) }}</title>
+    <title>Payment Receipt {{ $ref }}</title>
     <style>
-        @page {
-            size: A4 portrait;
-            margin: 10mm 12mm;
+        @font-face {
+            font-family: 'Inter Tight';
+            font-weight: 400;
+            src: url('{{ public_path(' fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
         }
 
-        * {
-            box-sizing: border-box;
+        @font-face {
+            font-family: 'Inter Tight';
+            font-weight: 700;
+            src: url('{{ public_path(' fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm 13mm;
         }
 
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            font-size: 10.5px;
-            color: #2d3748;
-            background-color: #ffffff;
-            line-height: 1.4;
             margin: 0;
+            font-family: 'Inter Tight', sans-serif;
+            font-size: 10pt;
+            line-height: 1.35;
+            color: #000;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td,
+        th {
             padding: 0;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 12px;
-            border-bottom: 2px solid #c80000;
-            padding-bottom: 8px;
-        }
-
-        .header .owner-name {
-            font-size: 22px;
-            font-weight: bold;
-            color: #c80000;
-            margin: 0;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .header .doc-title {
-            margin-top: 4px;
-            font-size: 13px;
-            font-weight: bold;
-            text-transform: uppercase;
-            color: #1a202c;
-        }
-
-        .header .doc-ref {
-            font-size: 9.5px;
-            color: #718096;
-            margin-top: 2px;
-        }
-
-        .section-title {
-            font-size: 10.5px;
-            font-weight: bold;
-            background-color: #f7fafc;
-            padding: 4px 8px;
-            border-left: 3.5px solid #c80000;
-            margin-top: 10px;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            color: #1a202c;
-        }
-
-        .two-column-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 4px;
-        }
-
-        .two-column-table>tbody>tr>td {
-            width: 50%;
-            vertical-align: top;
-            padding-right: 8px;
-        }
-
-        .two-column-table>tbody>tr>td:last-child {
-            padding-right: 0;
-            padding-left: 8px;
-        }
-
-        .table-info {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-info td {
-            padding: 2.5px 4px;
-            vertical-align: top;
-        }
-
-        .table-info td.label {
-            font-weight: bold;
-            width: 35%;
-            color: #4a5568;
-        }
-
-        .table-summary {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 4px;
-            margin-bottom: 8px;
-        }
-
-        .table-summary th,
-        .table-summary td {
-            border: 1px solid #e2e8f0;
-            padding: 5px 8px;
             text-align: left;
+            vertical-align: top;
         }
 
-        .table-summary th {
-            background-color: #f7fafc;
+        .title {
+            font-size: 18pt;
             font-weight: bold;
-            color: #1a202c;
-            font-size: 10px;
+            text-align: right;
+            margin-bottom: 10pt;
         }
 
-        .text-accent {
-            color: #c80000;
-            font-weight: bold;
-        }
-
-        .badge-paid {
-            display: inline-block;
-            background-color: #276749;
-            color: #ffffff;
-            font-size: 9px;
-            font-weight: bold;
-            padding: 2px 6px;
-            border-radius: 3px;
-            text-transform: uppercase;
-        }
-
-        .notes-box {
-            background-color: #fffaf0;
-            border: 1px solid #feebc8;
-            padding: 6px 8px;
-            border-radius: 3px;
-            margin-bottom: 8px;
-            font-size: 10px;
-        }
-
-        .footer-thankyou {
+        .status {
             text-align: center;
-            margin-top: 15px;
-            padding-top: 10px;
-            font-size: 10px;
-            color: #4a5568;
             font-weight: bold;
+            text-transform: uppercase;
+            padding-bottom: 5pt;
+            border-bottom: 2px solid #000;
+        }
+
+        .meta td {
+            padding: 4pt;
+            border-bottom: 1px solid #000;
+        }
+
+        .meta .k {
+            text-align: right;
+            width: 50%;
+        }
+
+        .logo {
+            max-width: 130pt;
+            max-height: 130pt;
+        }
+
+        .wordmark {
+            font-size: 22pt;
+            font-weight: bold;
+            margin-bottom: 4pt;
+        }
+
+        .wordmark span {
+            color: #c90001;
+        }
+
+        .client {
+            margin: 16pt 0;
+            font-size: 9pt;
+        }
+
+        .items th {
+            padding: 5pt 4pt;
+            border-bottom: 1px solid #000;
+        }
+
+        .items td {
+            padding: 6pt 4pt;
+            border-bottom: 1px solid #000;
+        }
+
+        .items .n {
+            text-align: right;
+        }
+
+        .items .t td {
+            border-bottom: 0;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .thanks {
+            margin-top: 24pt;
+            text-align: center;
+            font-size: 8pt;
         }
     </style>
 </head>
 
 <body>
-
-    <!-- Header -->
-    <div class="header">
-        <div class="owner-name">SEWALENSAMY</div>
-        <div class="doc-title">Official Payment Receipt</div>
-        <div class="doc-ref">
-            Receipt No: <span class="text-accent">#REC-{{ str_pad($payment->id ?? $booking->id, 6, '0', STR_PAD_LEFT) }}</span> |
-            Date Issued: {{ \Carbon\Carbon::parse($payment->created_at ?? now())->format('d M Y') }}
-        </div>
-    </div>
-
-    <!-- Parties Information -->
-    <table class="two-column-table">
-        <tbody>
-            <tr>
-                <!-- Owner Info -->
-                <td>
-                    <div class="section-title">Issued By</div>
-                    <table class="table-info">
-                        <tr>
-                            <td class="label">Issued By:</td>
-                            <td>Azfar bin Azhar</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Phone:</td>
-                            <td>014-6308200</td>
-                        </tr>
-                    </table>
-                </td>
-
-                <!-- Client Info -->
-                <td>
-                    <div class="section-title">Received From</div>
-                    <table class="table-info">
-                        <tr>
-                            <td class="label">Client Name:</td>
-                            <td><strong>{{ $booking->client->name ?? 'N/A' }}</strong></td>
-                        </tr>
-                        <tr>
-                            <td class="label">Phone:</td>
-                            <td>{{ $booking->client->phone ?? 'N/A' }}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Booking Ref:</td>
-                            <td>#{{ str_pad($booking->id, 6, '0', STR_PAD_LEFT) }}</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-    <!-- Payment Summary Information -->
-    <div class="section-title">Payment Summary</div>
-    <table class="table-info" style="margin-bottom: 6px;">
+    <table>
         <tr>
-            <td class="label" style="width: 18%;">Payment Method:</td>
-            <td style="width: 32%;">QR Payment / Online Transfer</td>
-            <td class="label" style="width: 18%;">Payment Status:</td>
-            <td style="width: 32%;"><span class="badge-paid">{{ $booking->payment_status ?? 'PAID' }}</span></td>
-        </tr>
-        <tr>
-            <td class="label" style="width: 18%;">Transaction ID:</td>
-            <td style="width: 32%;">{{ $payment->transaction_id ?? 'N/A' }}</td>
-            <td class="label" style="width: 18%;">Rental Period:</td>
-            <td style="width: 32%;">{{ \Carbon\Carbon::parse($booking->start_date)->format('d M Y') }} - {{ \Carbon\Carbon::parse($booking->end_date)->format('d M Y') }}</td>
+            <td style="width:65%; padding-top:36pt">
+                @if(file_exists($logo))
+                <img class="logo" src="{{ $logo }}" alt="SewaLensaMY"><br>
+                @else
+                <div class="wordmark">SewaLensa<span>MY</span></div>
+                @endif
+                <strong>SewaLensaMY</strong><br>
+                Imagineer Studio<br>
+                Reg No: 202603314827 (MA0355145-K)<br><br>
+                Bandar Serenia, Sepang, Selangor<br>
+                Malaysia<br><br>
+                Phone: 016-6212341
+            </td>
+            <td style="width:35%">
+                <div class="title">INVOICE</div>
+                <div class="status">{{ $booking->payment_status ?? 'PAID' }}</div>
+                <table class="meta">
+                    <tr>
+                        <td class="k">Invoice ID:</td>
+                        <td>#{{ str_pad($booking->id, 6, '0', STR_PAD_LEFT) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k">Date Issued:</td>
+                        <td>{{ $date($booking->created_at ?? now()) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="k"><strong>Due date:</strong></td>
+                        <td><strong>{{ $date($booking->created_at ?? now()) }}</strong></td>
+                    </tr>
+                </table>
+            </td>
         </tr>
     </table>
 
-    <!-- Item Details Table -->
-    <div class="section-title">Item & Charge Details</div>
-    <table class="table-summary">
-        <thead>
-            <tr>
-                <th>Description</th>
-                <th style="width: 12%; text-align: center;">Qty / Days</th>
-                <th style="width: 20%; text-align: right;">Unit Rate (RM)</th>
-                <th style="width: 20%; text-align: right;">Total (RM)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{ $booking->item->name ?? 'Equipment Rental' }}</td>
-                <td style="text-align: center;">{{ $booking->total_days }} Days</td>
-                <td style="text-align: right;">RM {{ number_format((float)$booking->daily_rate, 2) }}</td>
-                <td style="text-align: right;">RM {{ number_format((float)$booking->total_amount, 2) }}</td>
-            </tr>
-            @if(!empty($booking->security_deposit) && $booking->security_deposit > 0)
-            <tr>
-                <td>Security Deposit (Refundable)</td>
-                <td style="text-align: center;">1</td>
-                <td style="text-align: right;">RM {{ number_format((float)$booking->security_deposit, 2) }}</td>
-                <td style="text-align: right;">RM {{ number_format((float)$booking->security_deposit, 2) }}</td>
-            </tr>
-            @endif
-            <tr>
-                <td colspan="3" style="text-align: right; font-weight: bold;">Subtotal:</td>
-                <td style="text-align: right;">RM {{ number_format((float)($booking->total_amount + ($booking->security_deposit ?? 0)), 2) }}</td>
-            </tr>
-            <tr>
-                <td colspan="3" style="text-align: right; font-weight: bold;" class="text-accent">Amount Paid:</td>
-                <td style="text-align: right;" class="text-accent">RM {{ number_format((float)($payment->amount_paid ?? $booking->total_amount), 2) }}</td>
-            </tr>
-        </tbody>
+    <table class="client">
+        <tr>
+            <td style="width:45%">
+                <strong>Received From:</strong> {{ $booking->client->name ?? 'N/A' }}<br>
+                Phone: {{ $booking->client->phone ?? 'N/A' }}<br>
+                Email: {{ $booking->client->email ?? 'N/A' }}
+            </td>
+            <td>{{ $booking->client->address ?? '' }}</td>
+        </tr>
     </table>
 
-    <!-- Thank you message -->
-    <div class="footer-thankyou">
-        This is a digital receipt and does not require physical signature.
-    </div>
+    <table class="items">
+        <tr>
+            <th style="width:55%">Item</th>
+            <th class="n">Qty / Days</th>
+            <th class="n">Unit Price</th>
+            <th class="n">Amount (RM)</th>
+        </tr>
+        <tr>
+            <td>Security Deposit (refundable)</td>
+            <td class="n">-</td>
+            <td class="n">100.00</td>
+            <td class="n">100.00</td>
+        </tr>
+        <tr>
+            <td>{{ $booking->item->name ?? 'Equipment Rental' }}, {{ $date($booking->start_date) }} to {{ $date($booking->end_date) }}</td>
+            <td class="n">{{ $booking->total_days }}</td>
+            <td class="n">{{ $num($booking->daily_rate) }}</td>
+            <td class="n">{{ $num($booking->total_amount) }}</td>
+        </tr>
+        <tr class="t">
+            <td colspan="3">Subtotal</td>
+            <td>{{ $num($booking->total_amount + 100.00) }}</td>
+        </tr>
+        <tr class="t">
+            <td colspan="3">Amount Paid</td>
+            <td>{{ $num($payment->amount_paid ?? $booking->total_amount + 100.00) }}</td>
+        </tr>
+    </table>
 
+    <p>Payment method: QR Payment / Online Transfer<br>Transaction ID: {{ $payment->transaction_id ?? 'N/A' }}</p>
+
+    <div class="thanks">This is a digital receipt and does not require a physical signature.</div>
 </body>
 
 </html>
