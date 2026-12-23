@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Booking;
+use App\Support\BookingPdfSlug;
 use App\Support\DompdfFontCache;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class AgreementController extends Controller
 {
-    public function generate(Booking $booking)
+    public function generate(string $bookingSlug)
     {
-        // Eager-load relations to avoid N+1 queries
-        $booking->load(['client', 'item']);
+        $booking = BookingPdfSlug::resolve($bookingSlug);
 
         $fontCachePath = DompdfFontCache::path();
 
@@ -21,6 +20,6 @@ class AgreementController extends Controller
             ->setPaper('a4', 'portrait');
 
         // Stream opens the PDF directly in the browser window
-        return $pdf->stream("Agreement_Booking_{$booking->id}.pdf");
+        return $pdf->stream('Agreement_'.BookingPdfSlug::for($booking).'.pdf');
     }
 }

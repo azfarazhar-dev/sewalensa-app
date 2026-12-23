@@ -148,11 +148,11 @@ $logo = public_path('assets/logo.png');
                     </tr>
                     <tr>
                         <td class="k">Date Issued:</td>
-                        <td>{{ $date($booking->created_at ?? now()) }}</td>
+                        <td>{{ $date($booking->start_date) }}</td>
                     </tr>
                     <tr>
                         <td class="k"><strong>Due date:</strong></td>
-                        <td><strong>{{ $date($booking->created_at ?? now()) }}</strong></td>
+                        <td><strong>{{ $date($booking->start_date) }}</strong></td>
                     </tr>
                 </table>
             </td>

@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\ReceiptController;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // Welcome Page (Calendar)
@@ -21,12 +21,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 
-Route::get('/bookings/{booking}/agreement', [AgreementController::class, 'generate'])
+Route::get('/agreement/{bookingSlug}', [AgreementController::class, 'generate'])
     ->name('bookings.agreement')
     ->middleware(['auth']);
 
-Route::get('/bookings/{booking}/receipt', [ReceiptController::class, 'generate'])
+Route::get('/invoice/{bookingSlug}', [ReceiptController::class, 'generate'])
     ->name('bookings.receipt')
     ->middleware(['auth']);
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

@@ -200,7 +200,7 @@ $days = $booking->total_days . ' ' . \Illuminate\Support\Str::plural('day', $boo
 
     <h1>EQUIPMENT RENTAL AGREEMENT</h1>
 
-    <p>This Equipment Rental Agreement (the “Agreement”) is made on <strong>{{ $date($booking->created_at) }}</strong> by and between the following Parties:</p>
+    <p>This Equipment Rental Agreement (the “Agreement”) is made on <strong>{{ $date($booking->start_date) }}</strong> by and between the following Parties:</p>
 
     <table>
         <tr>
