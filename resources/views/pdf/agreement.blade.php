@@ -17,13 +17,13 @@ $days = $booking->total_days . ' ' . \Illuminate\Support\Str::plural('day', $boo
         @font-face {
             font-family: 'Inter Tight';
             font-weight: 400;
-            src: url('{{ public_path(' fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
+            src: url('{{ public_path('fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
         }
 
         @font-face {
             font-family: 'Inter Tight';
             font-weight: 700;
-            src: url('{{ public_path(' fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
+            src: url('{{ public_path('fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
         }
 
         @page {

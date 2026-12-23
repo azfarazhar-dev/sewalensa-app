@@ -15,13 +15,13 @@ $logo = public_path('assets/logo.png');
         @font-face {
             font-family: 'Inter Tight';
             font-weight: 400;
-            src: url('{{ public_path(' fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
+            src: url('{{ public_path('fonts/pdf/inter-tight-regular.ttf') }}') format('truetype');
         }
 
         @font-face {
             font-family: 'Inter Tight';
             font-weight: 700;
-            src: url('{{ public_path(' fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
+            src: url('{{ public_path('fonts/pdf/inter-tight-bold.ttf') }}') format('truetype');
         }
 
         @page {
