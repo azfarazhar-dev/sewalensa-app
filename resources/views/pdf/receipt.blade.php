@@ -1,5 +1,5 @@
 @php
-$ref = $payment->receipt_number ?? 'REC-' . str_pad($payment->id ?? $booking->id, 6, '0', STR_PAD_LEFT);
+$ref = $payment->receipt_number ?? '#' . str_pad($payment->id ?? $booking->id, 6, '0', STR_PAD_LEFT);
 $date = fn ($d) => \Carbon\Carbon::parse($d)->format('d F Y');
 $num = fn ($v) => number_format((float) $v, 2);
 $deposit = (float) ($booking->security_deposit ?? 0);
@@ -10,7 +10,7 @@ $logo = public_path('assets/logo.png');
 
 <head>
     <meta charset="UTF-8">
-    <title>Payment Receipt {{ $ref }}</title>
+    <title>Invoice {{ $ref }}</title>
     <style>
         @font-face {
             font-family: 'Inter Tight';
